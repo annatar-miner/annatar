@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algorithms and coins | Annatar</title>
+<meta name="description" content="Compare CPU and GPU requirements, default settings and automatic calibration for RandomX, XelisHash, Quantus and SHA-256d.">
+<link rel="canonical" href="https://annatar-miner.github.io/annatar/algorithms/">
+<link rel="icon" href="/annatar/static/logo.svg">
+<link rel="stylesheet" href="/annatar/static/style.css">
+<meta property="og:title" content="Algorithms and coins | Annatar">
+<meta property="og:description" content="Compare CPU and GPU requirements, default settings and automatic calibration for RandomX, XelisHash, Quantus and SHA-256d.">
+<meta property="og:url" content="https://annatar-miner.github.io/annatar/algorithms/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Algorithms and coins | Annatar","description":"Compare CPU and GPU requirements, default settings and automatic calibration for RandomX, XelisHash, Quantus and SHA-256d.","url":"https://annatar-miner.github.io/annatar/algorithms/","inLanguage":"en"}</script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/annatar/"><img src="/annatar/static/logo.svg" width="36" alt="">Annatar</a>
+<nav><a  href="/annatar/">Home</a>
+<a aria-current="page" href="/annatar/algorithms/">Algorithms</a>
+<a  href="/annatar/docs/">Documentation</a>
+<a  href="/annatar/request-feature/">Request a feature</a>
+<a href="https://github.com/annatar-miner/annatar/issues" target="_blank" rel="noopener">Bug tracker ↗</a></nav>
+<a class="btn small"  href="/annatar/donate/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg>Donate</a>
+</div></header>
+<main class="wrap">
+
+<article class="catalog">
+<h1>Algorithms and coins<span>.</span></h1>
+<details id="randomx">
+<summary>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7l8-4 8 4-8 4z M4 12l8 4 8-4 M4 17l8 4 8-4"/></svg>
+<strong>RandomX</strong>
+<span class="coins">
+<a href="https://www.getmonero.org/" target="_blank" rel="noopener">Monero</a>
+<a href="https://tari.com/" target="_blank" rel="noopener">Tari</a>
+<a href="https://wownero.org/" target="_blank" rel="noopener">Wownero</a>
+<a href="https://www.arqma.com/" target="_blank" rel="noopener">ArQmA</a>
+<a href="https://graft.network/" target="_blank" rel="noopener">Graft</a>
+<a href="https://safex.org/" target="_blank" rel="noopener">Safex</a>
+<a href="https://yadacoin.io/" target="_blank" rel="noopener">YadaCoin</a>
+<a href="https://kevacoin.org/" target="_blank" rel="noopener">Kevacoin</a>
+</span>
+<span class="devices">
+<span class="device cpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+<path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+</svg>CPU</span>
+</span></summary>
+<div class="specs">
+<h2>Supported hardware</h2>
+<p>All eight variants use the same CPU settings.</p>
+<details class="processor">
+<summary>
+<span class="device cpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+<path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+</svg>CPU</span>
+x86-64</summary>
+<p><strong class="fixed">Required</strong> The JIT needs SSE2 and AES-NI. Both stay enabled while the JIT runs.</p>
+
+<p>Portable kernels work without hardware AES. Full dataset kernels need a 64-bit address space and at least 3 GiB of RAM. For smaller systems, try <code>kernel = "randomx-v1/cpu/portable-light"</code> in <code>[[assign]]</code>.</p>
+
+<p>Calibration can enable or disable any supported switch unless you pin its value. Annatar saves a change when the measured gain exceeds both 0.3% and three standard errors.</p>
+<table class="compatibility">
+<thead><tr><th scope="col">JIT setting</th><th scope="col">Default</th><th scope="col">Calibration</th></tr></thead>
+<tbody>
+<tr><th scope="row">VAES <code>vaes</code></th><td><strong class="off">Off</strong></td><td>Off ↔ On with VAES and AVX2</td></tr>
+<tr><th scope="row">MULX <code>mulx</code></th><td><strong class="off">Off</strong></td><td>Off ↔ On with BMI2</td></tr>
+<tr><th scope="row"><code>scratchpad-prefetch</code></th><td><strong class="off">Off</strong></td><td>Off ↔ On</td></tr>
+<tr><th scope="row"><code>aes-prefetch</code></th><td><strong class="off">Off</strong></td><td>Off ↔ On for memory prefetch only</td></tr>
+<tr><th scope="row"><code>compiler</code></th><td>templates</td><td>templates ↔ jumps</td></tr>
+<tr><th scope="row"><code>code-buffers</code></th><td>rotate</td><td>rotate ↔ single</td></tr>
+<tr><th scope="row"><code>dataset-prefetch</code></th><td>t0</td><td>t0 / t1 / nta · Always enabled</td></tr>
+</tbody>
+</table>
+<details><summary>Set switches manually in miner.toml</summary>
+<p>Add this block below the relevant <code>[[assign]]</code>. Remove unsupported settings, even if set to <code>"off"</code>. Omit a setting to let Annatar tune it.</p>
+<pre>[assign.tuning]
+vaes = "on"
+mulx = "off"
+scratchpad-prefetch = "on"
+aes-prefetch = "off"</pre></details>
+</details>
+<details class="processor">
+<summary>
+<span class="device cpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+<path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+</svg>CPU</span>
+ARM64</summary>
+<p><strong class="fixed">Required</strong> The JIT needs NEON and ARM AES. Both stay enabled while the JIT runs.</p>
+
+<p>Portable kernels work without hardware AES. Full dataset kernels need a 64-bit address space and at least 3 GiB of RAM. For smaller systems, try <code>kernel = "randomx-v1/cpu/portable-light"</code> in <code>[[assign]]</code>.</p>
+
+<p><strong class="tuned">Calibrated</strong> The only ARM64 JIT setting is <code>dataset-prefetch</code>. It starts at <code>t0</code> and stays enabled. Calibration compares <code>t0</code>, <code>t1</code> and <code>nta</code>.</p>
+<p>To pin a policy, set <code>dataset-prefetch = "t1"</code> under <code>[assign.tuning]</code>.</p>
+</details>
+<details><summary>Variant IDs and aliases</summary>
+<p>Use <code>coin = "COIN_ID"</code> when Annatar knows the coin. It looks up coin names without regard to case and selects the corresponding algorithm.</p>
+<p>If the pool specifies an algorithm directly, replace the coin line with <code>algorithm = "ALGORITHM_ID"</code>. Algorithm IDs are case-sensitive. If both fields are present, <code>algorithm</code> takes precedence. Keeping just one makes the configuration easier to check.</p>
+<table class="compatibility">
+<thead><tr><th scope="col">Algorithm ID</th><th scope="col">Coin IDs</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>randomx-v1</code></th><td>monero, tari (xtm)</td></tr>
+<tr><th scope="row"><code>randomx-v2</code></th><td>Set algorithm directly</td></tr>
+<tr><th scope="row"><code>randomx-wow</code></th><td>wownero</td></tr>
+<tr><th scope="row"><code>randomx-arq</code></th><td>arqma</td></tr>
+<tr><th scope="row"><code>randomx-graft</code></th><td>graft</td></tr>
+<tr><th scope="row"><code>randomx-sfx</code></th><td>safex (safexcash)</td></tr>
+<tr><th scope="row"><code>randomx-yada</code></th><td>yadacoin</td></tr>
+<tr><th scope="row"><code>randomx-keva</code></th><td>kevacoin (keva)</td></tr>
+</tbody></table>
+<p>Parentheses indicate aliases.</p></details>
+</div>
+</details>
+<details id="xelis">
+<summary>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4l14 16M19 4L5 20M3 9l2 3-2 3M21 9l-2 3 2 3"/></svg>
+<strong>XelisHash v3</strong>
+<span class="coins">
+<a href="https://xelis.io/" target="_blank" rel="noopener">Xelis</a>
+</span>
+<span class="devices">
+<span class="device cpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+<path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+</svg>CPU</span>
+</span></summary>
+<div class="specs">
+<h2>Supported hardware</h2>
+<p><code>algorithm = "xelis-v3"</code> · Coin IDs <code>xelis</code> or <code>xel</code></p>
+<details class="processor">
+<summary>
+<span class="device cpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+<path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+</svg>CPU</span>
+x86-64</summary>
+<p><strong class="auto">Automatic</strong> The dual kernel uses AVX2, BMI1 and BMI2 together when available. Otherwise it uses generic code. Individual instructions have no switches.</p>
+
+<p><strong class="tuned">Calibrated</strong> Annatar gives <code>xelis-v3/cpu/dual</code> initial priority and compares it with the single-nonce <code>xelis-v3/cpu</code> kernel.</p>
+<p>On the dual kernel, <code>interleave</code> starts at <code>auto</code>. Each thread processes two nonces if its L2 cache share allows it or cache information is unavailable, otherwise one. Calibration compares <code>auto</code>, <code>2</code> and <code>1</code>.</p>
+
+</details>
+<details class="processor">
+<summary>
+<span class="device cpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+<path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+</svg>CPU</span>
+ARM64</summary>
+<p><strong class="auto">Automatic</strong> The dual kernel uses the generic mixing routine on ARM64. There are no instruction switches.</p>
+
+<p><strong class="tuned">Calibrated</strong> Annatar gives <code>xelis-v3/cpu/dual</code> initial priority and compares it with the single-nonce <code>xelis-v3/cpu</code> kernel.</p>
+<p>On the dual kernel, <code>interleave</code> starts at <code>auto</code>. Each thread processes two nonces if its L2 cache share allows it or cache information is unavailable, otherwise one. Calibration compares <code>auto</code>, <code>2</code> and <code>1</code>.</p>
+
+</details>
+</div>
+</details>
+<details id="quantus">
+<summary>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10"/></svg>
+<strong>QPoW</strong>
+<span class="coins">
+<a href="https://www.quantus.com/" target="_blank" rel="noopener">Quantus</a>
+</span>
+<span class="devices">
+<span class="device gpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="M1 4h2v16M3 6h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3m4 0v3h9v-3"/>
+<circle cx="9" cy="11.5" r="3"/><path d="M15 10h4m-4 3h4"/>
+</svg>GPU</span>
+</span></summary>
+<div class="specs">
+<h2>Supported hardware</h2>
+<p>Kryptex · <code>coin = "quantus"</code></p>
+<details class="processor">
+<summary>
+<span class="device gpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="M1 4h2v16M3 6h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3m4 0v3h9v-3"/>
+<circle cx="9" cy="11.5" r="3"/><path d="M15 10h4m-4 3h4"/>
+</svg>GPU</span>
+OpenCL</summary>
+<p><strong class="fixed">Required</strong> Quantus needs an OpenCL GPU with 64-bit integer arithmetic.</p>
+<p><strong class="tuned">Calibrated</strong> The driver chooses <code>work-group-size</code> by default (<code>auto</code>). Annatar compares that choice with supported sizes of 64, 128 and 256.</p>
+
+<h3>OpenCL versions and benchmark</h3>
+<p>Use an OpenCL-enabled build and install your GPU vendor’s OpenCL driver.</p>
+<p>Annatar supports the legacy queue API used by OpenCL 1.x and the newer API introduced in 2.0. On OpenCL 3.0 it reads the driver’s list of supported OpenCL C versions. Neither GPU kernel declares a minimum driver version. Both use 32-bit atomic increments, and the driver must compile the kernel on your device.</p>
+<p>Run <code>annatar devices</code> to check the API and OpenCL C versions. Replace <code>opencl:0</code> with your GPU ID and test the relevant kernel offline.</p>
+<pre>annatar bench quantus --device opencl:0 --seconds 10</pre>
+
+</details>
+</div>
+</details>
+<details id="bitcoin">
+<summary>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3L6 21M18 3l-3 18M3 9h18M2 15h18"/></svg>
+<strong>SHA-256d<small>Testing only</small></strong>
+<span class="coins">
+<a href="https://bitcoin.org/" target="_blank" rel="noopener">Bitcoin</a>
+</span>
+<span class="devices">
+<span class="device cpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+<path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+</svg>CPU</span>
+
+<span class="device gpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="M1 4h2v16M3 6h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3m4 0v3h9v-3"/>
+<circle cx="9" cy="11.5" r="3"/><path d="M15 10h4m-4 3h4"/>
+</svg>GPU</span>
+</span></summary>
+<div class="specs">
+<h2>Supported hardware</h2>
+<p><code>algorithm = "sha256d"</code> · Coin IDs <code>bitcoin</code> or <code>btc</code></p>
+<details class="processor">
+<summary>
+<span class="device cpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+<path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+</svg>CPU</span>
+x86-64 and ARM64</summary>
+<p><strong class="auto">Automatic</strong> On CPU, AWS-LC selects instructions. Calibration cannot toggle them individually.</p>
+<pre>annatar bench sha256d --threads 2 --seconds 10</pre>
+</details>
+<details class="processor">
+<summary>
+<span class="device gpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="M1 4h2v16M3 6h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3m4 0v3h9v-3"/>
+<circle cx="9" cy="11.5" r="3"/><path d="M15 10h4m-4 3h4"/>
+</svg>GPU</span>
+OpenCL</summary>
+<p><strong class="tuned">Calibrated</strong> On an OpenCL GPU, <code>work-group-size</code> starts at <code>auto</code> and can change to 64, 128 or 256 where supported. Each work-item starts with one nonce. Annatar tests <code>nonces-per-item</code> at 1, 4 and 16.</p>
+
+<h3>OpenCL versions and benchmark</h3>
+<p>Use an OpenCL-enabled build and install your GPU vendor’s OpenCL driver.</p>
+<p>Annatar supports the legacy queue API used by OpenCL 1.x and the newer API introduced in 2.0. On OpenCL 3.0 it reads the driver’s list of supported OpenCL C versions. Neither GPU kernel declares a minimum driver version. Both use 32-bit atomic increments, and the driver must compile the kernel on your device.</p>
+<p>Run <code>annatar devices</code> to check the API and OpenCL C versions. Replace <code>opencl:0</code> with your GPU ID and test the relevant kernel offline.</p>
+<pre>annatar bench sha256d --device opencl:0 --seconds 10</pre>
+
+</details>
+</div>
+</details>
+</article>
+
+
+
+
+
+
+
+
+
+</main>
+<footer class="wrap">© Annatar <a href="mailto:annatar@tuta.io">annatar@tuta.io</a> <a href="/annatar/docs/#fee">Mining fees</a>
+</footer>
+
+</body></html>

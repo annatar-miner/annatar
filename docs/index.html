@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annatar Documentation | CLI, Configuration and Pools</title>
+<meta name="description" content="Learn how to list devices, run benchmarks and configure mining pools in a TOML file.">
+<link rel="canonical" href="https://annatar-miner.github.io/annatar/docs/">
+<link rel="icon" href="/annatar/static/logo.svg">
+<link rel="stylesheet" href="/annatar/static/style.css">
+<meta property="og:title" content="Annatar Documentation | CLI, Configuration and Pools">
+<meta property="og:description" content="Learn how to list devices, run benchmarks and configure mining pools in a TOML file.">
+<meta property="og:url" content="https://annatar-miner.github.io/annatar/docs/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Annatar Documentation | CLI, Configuration and Pools","description":"Learn how to list devices, run benchmarks and configure mining pools in a TOML file.","url":"https://annatar-miner.github.io/annatar/docs/","inLanguage":"en"}</script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/annatar/"><img src="/annatar/static/logo.svg" width="36" alt="">Annatar</a>
+<nav><a  href="/annatar/">Home</a>
+<a  href="/annatar/algorithms/">Algorithms</a>
+<a aria-current="page" href="/annatar/docs/">Documentation</a>
+<a  href="/annatar/request-feature/">Request a feature</a>
+<a href="https://github.com/annatar-miner/annatar/issues" target="_blank" rel="noopener">Bug tracker ↗</a></nav>
+<a class="btn small"  href="/annatar/donate/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg>Donate</a>
+</div></header>
+<main class="wrap">
+
+<div class="guide"><aside><div class="label">In this guide</div>
+<a href="#start">Quick start</a>
+<a href="#cli">Command line</a>
+<a href="#config">Configuration</a>
+<a href="#pools">Backup and parallel pools</a>
+<a href="#tuning">Performance tuning</a>
+<a href="#monitoring">Monitoring</a>
+<a href="#fee">Mining fees</a>
+<a href="#troubleshooting">Troubleshooting</a></aside>
+<article><h1>Documentation<span>.</span></h1>
+<p>Start with one device and one pool. Once you see accepted shares, you can add a backup pool or compare performance settings.</p>
+<h2 id="start">Quick start</h2>
+<ol>
+<li><a href="/annatar/#downloads">Download Annatar</a> for your platform and add its directory to your PATH. On Linux, you can also run <code>./annatar</code> from the download directory.</li>
+<li>Run <code>annatar devices</code>. Copy the identifier at the start of the device line, including any punctuation.</li>
+<li>Get the Stratum endpoint, port and login format from your pool. Save the <a href="#config">configuration example</a> as <code>miner.toml</code> and replace the sample values.</li>
+<li>From the folder containing the file, run <code>annatar mine miner.toml</code>. The first run may take longer while Annatar compares settings.</li>
+</ol>
+<p>Check the terminal for a hashrate and the share counters. Hashrate measures local work in hashes per second (H/s). An accepted share means the pool has acknowledged a result. The first share can take time even when the hashrate is steady.</p>
+<h2 id="cli">Command line</h2>
+<dl><dt>annatar devices</dt><dd>List detected hardware. Run this again when moving a configuration to another machine, since device IDs can differ.</dd>
+<dt>annatar bench ALGORITHM_ID</dt><dd>Measure performance offline using a simulated job. Replace <code>ALGORITHM_ID</code> with the exact ID supported by your build. The default measurement lasts 10 seconds after the workers are ready.</dd>
+<dt>annatar tune miner.toml</dt><dd>Compare settings offline and save the fastest combination for later mining sessions. See <a href="#tuning">performance tuning</a> for timing and overrides.</dd>
+<dt>annatar mine miner.toml</dt><dd>Validate the file and start mining. Pass a path instead of a filename if the configuration is in another directory.</dd></dl>
+<h3>Terminal controls and logs</h3>
+<p>Press <kbd>p</kbd> to pause or resume, <kbd>↑</kbd> and <kbd>↓</kbd> to scroll through the log, and <kbd>q</kbd> to quit. Use <code>--no-tui</code> for plain text. Annatar also switches to plain text when you redirect output.</p>
+<pre>annatar mine miner.toml --no-tui &gt;&gt; miner.log 2&gt;&amp;1</pre>
+<p>This shell command appends output and errors to <code>miner.log</code>. Check the file size regularly during long sessions.</p>
+<h2 id="config">Configuration</h2>
+<p>Save the following as <code>miner.toml</code>. Replace the example hostname and port, <code>COIN_ID</code>, <code>POOL_USERNAME_OR_ADDRESS</code> and <code>DEVICE_ID</code>. The pool name <code>primary</code> is a local label you can choose.</p>
+<pre>[pools.primary]
+coin = "COIN_ID"
+url = "stratum+ssl://pool.example:443"
+user = "POOL_USERNAME_OR_ADDRESS"
+password = "x"
+worker = "rig-1"
+
+[[assign]]
+device = "DEVICE_ID"
+pool = "primary"</pre>
+<h3>How the file fits together</h3>
+<p>Place global settings before the first section. In TOML, fields below a section header belong to that section until the next header. Annatar rejects unknown fields.</p>
+<ul>
+<li><strong>Connection.</strong> In <code>[pools.primary]</code>, use <code>stratum+ssl://</code> for TLS or <code>stratum+tcp://</code> for plain TCP. Match the scheme to the port published by your pool.</li>
+<li><strong>Login.</strong> Set <code>user</code> to the account name or public payout address your pool expects. The optional <code>password</code> and <code>worker</code> fields depend on the pool. Replace <code>"x"</code> if your pool specifies another value. Never put a wallet seed or private key in this file.</li>
+<li><strong>Assignment.</strong> Each <code>[[assign]]</code> block links a device to a named pool. If you rename <code>[pools.primary]</code>, update <code>pool = "primary"</code> to match.</li>
+</ul>
+<h2 id="pools">Backup and parallel pools</h2>
+<h3>Keep a second pool on standby</h3>
+<p>Keep the original <code>[pools.primary]</code> section and replace the example’s final <code>[[assign]]</code> block with the following. Both pools must resolve to the same algorithm. Use the login details for each pool separately.</p>
+<pre>[pools.secondary]
+coin = "COIN_ID"
+url = "stratum+ssl://backup.example:443"
+user = "BACKUP_POOL_USERNAME_OR_ADDRESS"
+
+[[assign]]
+device = "DEVICE_ID"
+pool = "primary"
+backup = ["secondary"]</pre>
+<p>Annatar tries backup pools in the order listed. To add another fallback, define <code>[pools.third]</code> and change the list to <code>backup = ["secondary", "third"]</code>.</p>
+<h3>Mine on both pools at once</h3>
+<p>For simultaneous mining, keep both pool definitions and replace the assignment above with two independent assignments. This example reserves two threads for the first pool and leaves the remaining resources to the second.</p>
+<pre>[[assign]]
+device = "DEVICE_ID"
+pool = "primary"
+threads = 2
+
+[[assign]]
+device = "DEVICE_ID"
+pool = "secondary"</pre>
+<p>Each assignment has its own connection and fee schedule. On a shared device, only one assignment can leave both <code>threads</code> and <code>cpus</code> unspecified. Explicit logical core lists such as <code>cpus = [0, 1]</code> take priority, followed by thread counts in file order.</p>
+<h2 id="tuning">Performance tuning</h2>
+<h3>Compare thread counts offline</h3>
+<p>Run the same workload twice, changing only the thread count. Choose counts your hardware can accommodate and close other demanding applications first.</p>
+<pre>annatar bench ALGORITHM_ID --threads 2 --seconds 30
+annatar bench ALGORITHM_ID --threads 4 --seconds 30</pre>
+<p>Compare the final H/s values and check that both runs report zero invalid solutions. To test a particular implementation, add <code>--kernel KERNEL_ID</code>. A benchmark measures a single setup. Use <code>tune</code> to save a choice for future runs.</p>
+<h3>Save or refresh settings</h3>
+<pre>annatar tune miner.toml --seconds 30</pre>
+<p>Here, 30 seconds applies to <em>each option</em>. The default is 15 seconds per option. Use the same file you mine with so the measurements reflect your thread assignments and system settings.</p>
+<p>Run <code>annatar tune</code> to test all available algorithms or <code>annatar tune ALGORITHM_ID</code> for one. Results go to <code>~/.cache/annatar/benchmarks.toml</code>. Your configuration file stays unchanged.</p>
+<p>To repeat startup calibration, run <code>annatar mine miner.toml --recalibrate</code>. Explicit settings such as <code>threads</code> or <code>kernel</code> stay fixed. Remove an override if you want Annatar to measure that choice again.</p>
+<h2 id="monitoring">Monitoring</h2>
+<p>Use Prometheus to collect metrics from Annatar, MQTT to receive JSON updates, or both. Monitoring is off by default. Add either or both blocks below to <code>miner.toml</code> and restart <code>annatar mine miner.toml</code>. Monitoring also works with <code>--no-tui</code>.</p>
+<h3>Prometheus</h3>
+<p>To let a local Prometheus server scrape the miner, add this block.</p>
+<pre>[monitoring]
+prometheus = "127.0.0.1:9101"</pre>
+<p>Check the endpoint from the mining machine. If the port is already in use, Annatar fails to start.</p>
+<pre>curl http://127.0.0.1:9101/metrics</pre>
+<p>Add this job under <code>scrape_configs</code> in your Prometheus configuration and reload Prometheus.</p>
+<pre>  - job_name: annatar
+    static_configs:
+      - targets: ["127.0.0.1:9101"]</pre>
+<p>Query <code>sum(annatar_hashes_per_second)</code> for the total hashrate over the last 10 seconds. Use <code>sum by (device) (annatar_hashes_per_second_minute)</code> for a 60-second average per device. Assignment metrics have <code>assignment</code>, <code>device</code> and <code>algorithm</code> labels. Temperature, power and duty metrics use only <code>device</code>. Missing sensor readings are omitted.</p>
+<h3>MQTT</h3>
+<p>This example uses a broker running on the mining machine. Give each rig a distinct topic. The default port is 1883 and the default interval is 30 seconds.</p>
+<pre>[monitoring.mqtt]
+host = "127.0.0.1"
+topic = "annatar/rig-1"
+port = 1883
+interval_seconds = 30</pre>
+<p>To check delivery with Mosquitto, subscribe before starting the miner or wait for the next update.</p>
+<pre>mosquitto_sub -h 127.0.0.1 -t "annatar/rig-1" -v</pre>
+<p>Annatar publishes a JSON message on connection and at each interval with QoS 0 and no retention. If the broker goes offline, mining continues and Annatar retries every five seconds.</p>
+<ul>
+<li><code>assignments</code> contains status, 10- and 60-second hashrates, accepted, rejected and invalid shares, and thread counts.</li>
+<li><code>devices</code> contains temperature in °C, power in watts and the fraction of time spent working (<code>duty</code>, from 0 to 1). Missing readings are <code>null</code>.</li>
+</ul>
+<details><summary>Configure TLS for Prometheus or MQTT</summary>
+<p>Enable TLS separately for each service. For Prometheus, keep the listening address under <code>[monitoring]</code> and add the following block.</p>
+<pre>[monitoring.prometheus_tls]
+cert_file = "/etc/annatar/fullchain.pem"
+key_file = "/etc/annatar/privkey.pem"</pre>
+<p>Use a PEM certificate chain with the server certificate first and an unencrypted PEM key. Set <code>scheme: https</code> in the scrape job and use a target address covered by the certificate. The endpoint accepts HTTPS only and does not authenticate clients. Restrict access to your monitoring network.</p>
+<p>For MQTT, replace the local example with the following block. TLS defaults to port 8883. Add <code>username</code> and <code>password</code> if your broker requires credentials.</p>
+<pre>[monitoring.mqtt]
+host = "mqtt.example.org"
+topic = "annatar/rig-1"
+tls = true
+# ca_file = "/etc/annatar/ca.pem"</pre>
+<p>The broker certificate must match <code>host</code>. Set <code>ca_file</code> only to replace the bundled public roots with your own trusted certificates. Restart Annatar after updating certificate files.</p>
+</details>
+<h2 id="fee">Mining fees</h2>
+<p>Mining fees fund Annatar’s development. The fee is a share of your mining time and depends on the coin and algorithm you mine.</p>
+<ul>
+<li><strong>1%</strong> is the usual rate.</li>
+<li><strong>0%</strong> applies to coins still in testing and coins for which Annatar does not compete with other miners.</li>
+<li><strong>Slightly above 1%</strong> may apply when Annatar delivers a substantially higher hashrate than competing miners on comparable hardware.</li>
+</ul>
+<p>When a fee applies, Annatar mines for the developers in one-minute intervals and announces each interval in the terminal.</p>
+<p>If the development pool goes offline, Annatar keeps mining for you and defers up to three minutes of fee time.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<details><summary>Annatar stops before connecting</summary>
+<p>Read the first validation error. Check for misspelled keys, a global setting inside a pool section, or an assignment referencing a missing pool. Compare the device ID with the output of <code>annatar devices</code>.</p></details>
+<details><summary>The pool certificate fails verification</summary>
+<p>Check the TLS hostname and port first. If the pool uses a self-signed certificate, compare the SHA-256 fingerprint in the error with the one published by the pool. Only after verifying the match, set <code>tls_fingerprint</code> in that pool’s section.</p></details>
+<details><summary>The pool rejects shares</summary>
+<p>Check that the port and algorithm match the pool’s instructions. Run an offline benchmark with the same algorithm and look for invalid solutions. If the benchmark fails, remove manual tuning overrides and test again.</p></details>
+<details><summary>Performance changed after a hardware upgrade</summary>
+<p>Check device IDs, thread counts and any fixed core lists. Run the same offline benchmark as before, then recalibrate using the updated configuration.</p></details>
+<p class="report">If the problem persists, <a href="https://github.com/annatar-miner/annatar/issues" target="_blank" rel="noopener">report a bug</a> with your Annatar version, operating system, command and relevant log lines. Remove credentials, wallet addresses and other private details before sharing.</p>
+</article></div>
+
+</main>
+<footer class="wrap">© Annatar <a href="mailto:annatar@tuta.io">annatar@tuta.io</a> <a href="/annatar/docs/#fee">Mining fees</a>
+</footer>
+
+</body></html>

@@ -1,0 +1,10 @@
+# Annatar
+
+> Annatar is a closed-source cryptocurrency miner with automatic tuning and Stratum pool support. Mining fees vary by coin and algorithm.
+
+## Resources
+- [Annatar | Cryptocurrency Mining Software](https://annatar-miner.github.io/annatar/)
+- [Algorithms and coins | Annatar](https://annatar-miner.github.io/annatar/algorithms/)
+- [Annatar Documentation | CLI, Configuration and Pools](https://annatar-miner.github.io/annatar/docs/)
+- [Donate to Annatar | Support development](https://annatar-miner.github.io/annatar/donate/)
+- [Request a feature | Annatar](https://annatar-miner.github.io/annatar/request-feature/)
