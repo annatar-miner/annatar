@@ -191,6 +191,21 @@ OpenCL</summary>
 <pre>annatar bench quantus --device opencl:0 --seconds 10</pre>
 
 </details>
+<details class="processor">
+<summary>
+<span class="device gpu"><svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="M1 4h2v16M3 6h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3m4 0v3h9v-3"/>
+<circle cx="9" cy="11.5" r="3"/><path d="M15 10h4m-4 3h4"/>
+</svg>GPU</span>
+ROCm</summary>
+<p><strong class="fixed">Required</strong> ROCm support is experimental and needs 64-bit Linux and an AMD GPU. <strong>Install ROCm before mining.</strong> Annatar does not bundle the HIP runtime: it loads <code>libamdhip64</code> from your ROCm installation when it lists devices. Use a ROCm version that supports your graphics card. Recent releases drop older GPUs, so check AMD’s compatibility list for your model.</p>
+<p>Release builds include GPU code for gfx803, gfx900, gfx906, gfx908, gfx90a, gfx942, gfx1010, gfx1030, gfx1100, gfx1101, gfx1102, gfx1200 and gfx1201. If ROCm is missing or no compatible GPU is found, Annatar shows a warning and continues with CPU and OpenCL.</p>
+<p><strong class="tuned">Calibrated</strong> HIP starts with a <code>work-group-size</code> of 128. Annatar compares 64, 128 and 256.</p>
+<h3>Check and benchmark</h3>
+<p>Run <code>annatar devices</code>. A GPU that works with both APIs appears once, for example <code>gpu:0</code> with the paths <code>opencl:0</code> and <code>rocm:0</code>. Assign <code>device = "gpu:0"</code> to let calibration choose between them, or <code>device = "rocm:0"</code> to always use ROCm.</p>
+<pre>annatar bench quantus --device rocm:0 --seconds 10</pre>
+<p>If your card needs a different ROCm runtime from the one installed system-wide, add that runtime’s library directory to <code>LD_LIBRARY_PATH</code>. Annatar loads it first.</p>
+</details>
 </div>
 </details>
 <details id="bitcoin">

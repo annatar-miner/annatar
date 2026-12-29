@@ -39,7 +39,7 @@
 <h2 id="start">Quick start</h2>
 <ol>
 <li><a href="/annatar/#downloads">Download Annatar</a> for your platform and add its directory to your PATH. On Linux, you can also run <code>./annatar</code> from the download directory.</li>
-<li>Run <code>annatar devices</code>. Copy the identifier at the start of the device line, including any punctuation.</li>
+<li>Run <code>annatar devices</code>. Copy the identifier at the start of the device line, including any punctuation. To mine with an AMD GPU through ROCm, first install a ROCm version that supports your graphics card. See <a href="/annatar/algorithms/#quantus">QPoW</a>.</li>
 <li>Get the Stratum endpoint, port and login format from your pool. Save the <a href="#config">configuration example</a> as <code>miner.toml</code> and replace the sample values.</li>
 <li>From the folder containing the file, run <code>annatar mine miner.toml</code>. The first run may take longer while Annatar compares settings.</li>
 </ol>
@@ -160,6 +160,8 @@ tls = true
 <h2 id="troubleshooting">Troubleshooting</h2>
 <details><summary>Annatar stops before connecting</summary>
 <p>Read the first validation error. Check for misspelled keys, a global setting inside a pool section, or an assignment referencing a missing pool. Compare the device ID with the output of <code>annatar devices</code>.</p></details>
+<details><summary>An AMD GPU does not appear as rocm</summary>
+<p>ROCm is not bundled with Annatar. Install ROCm on 64-bit Linux, using a version that supports your graphics card. Older cards may need an earlier release. Run <code>annatar devices</code> again and read any ROCm warning. Annatar continues with CPU and OpenCL until it finds the ROCm runtime and a compatible GPU. ROCm is currently used for <a href="/annatar/algorithms/#quantus">QPoW</a> only.</p></details>
 <details><summary>The pool certificate fails verification</summary>
 <p>Check the TLS hostname and port first. If the pool uses a self-signed certificate, compare the SHA-256 fingerprint in the error with the one published by the pool. Only after verifying the match, set <code>tls_fingerprint</code> in that pool’s section.</p></details>
 <details><summary>The pool rejects shares</summary>
